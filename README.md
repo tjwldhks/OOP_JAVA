@@ -581,3 +581,113 @@ public class homework14 {
 ```
 ![Alt homework11](./images/homework14.png)
 </details>	
+
+<details>
+<summary>homework15</summary>
+
+```java
+import random
+
+SIZE = 4
+COLORS = {2: "47;30", 4: "43;30", 8: "103;30", 16: "101;30", 32: "41;37", 64: "45;37",
+          128: "44;37", 256: "46;30", 512: "42;30", 1024: "102;30", 2048: "105;30"}
+
+
+def slide_left(row):
+    tiles = [v for v in row if v != 0]
+    result = []
+    gained = 0
+    i = 0
+    while i < len(tiles):
+        if i + 1 < len(tiles) and tiles[i] == tiles[i + 1]:
+            result.append(tiles[i] * 2)
+            gained += tiles[i] * 2
+            i += 2
+        else:
+            result.append(tiles[i])
+            i += 1
+    result += [0] * (SIZE - len(result))
+    return result, gained
+
+
+def add_tile(board):
+    empty = [(r, c) for r in range(SIZE) for c in range(SIZE) if board[r][c] == 0]
+    if empty:
+        r, c = random.choice(empty)
+        board[r][c] = 4 if random.random() < 0.1 else 2
+
+
+def move(board, d):
+    old = [row[:] for row in board]
+    total = 0
+    if d in ("a", "d"):
+        for r in range(SIZE):
+            row = board[r][::-1] if d == "d" else board[r]
+            row, g = slide_left(row)
+            board[r] = row[::-1] if d == "d" else row
+            total += g
+    else:
+        for c in range(SIZE):
+            col = [board[r][c] for r in range(SIZE)]
+            if d == "s":
+                col = col[::-1]
+            col, g = slide_left(col)
+            if d == "s":
+                col = col[::-1]
+            for r in range(SIZE):
+                board[r][c] = col[r]
+            total += g
+    return board != old, total
+
+
+def can_move(board):
+    for r in range(SIZE):
+        for c in range(SIZE):
+            if board[r][c] == 0:
+                return True
+            if c + 1 < SIZE and board[r][c] == board[r][c + 1]:
+                return True
+            if r + 1 < SIZE and board[r][c] == board[r + 1][c]:
+                return True
+    return False
+
+
+def show(board, score):
+    print("\nScore:", score)
+    print("+------" * SIZE + "+")
+    for row in board:
+        line = "|"
+        for v in row:
+            text = str(v) if v else ""
+            cell = text.center(6)
+            if v:
+                cell = "\033[" + COLORS.get(v, "40;37") + "m" + cell + "\033[0m"
+            line += cell + "|"
+        print(line)
+        print("+------" * SIZE + "+")
+
+
+board = [[0] * SIZE for _ in range(SIZE)]
+score = 0
+add_tile(board)
+add_tile(board)
+
+while True:
+    show(board, score)
+    if not can_move(board):
+        print("Game over!")
+        break
+    key = input("w/a/s/d + Enter (q = quit): ").strip().lower()
+    if key == "q":
+        break
+    if key in ("w", "a", "s", "d"):
+        changed, gained = move(board, key)
+        if changed:
+            score += gained
+            add_tile(board)
+
+
+
+```
+![Alt homework15](./images/homework15.png)
+</details>	
